@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cafetería - Punto de Venta</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  
+  <style>
+    :root {
+      --color-bg: #f3f7f5;
+      --color-card-bg: #ffffff;
+      --color-primary: #2f4f4f;
+      --color-secondary: #a8d5ba;
+      --color-accent: #c49e6c;
+      --color-text-dark: #2b2b2b;
+      --color-text-light: #ffffff;
+      --color-mesa-free: var(--color-secondary);
+      --color-mesa-occupied: var(--color-primary);
+      --color-mesa-warning: var(--color-accent);
+      --border-radius: 8px;
+      --shadow-color: rgba(0, 0, 0, 0.05);
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--color-bg);
+      color: var(--color-text-dark);
+    }
+
+    /* Header con mesas */
+    .card-mesas {
+      width: 100%;
+      margin: 0.5rem 0;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 4px var(--shadow-color);
+      background: var(--color-card-bg);
+    }
+
+    .card-mesas .card-body {
+      padding: 0.5rem;
+    }
+
+    #mesasContainer {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      justify-content: center;
+      overflow-x: auto;
+      padding: 0.25rem 0;
+    }
+
+    .mesa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      box-shadow: 0 1px 3px var(--shadow-color);
+      cursor: pointer;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      border: none;
+      white-space: nowrap;
+    }
+
+    .mesa-btn.free {
+      background-color: var(--color-mesa-free);
+      color: var(--color-text-dark);
+    }
+
+    .mesa-btn.occupied {
+      background-color: var(--color-mesa-occupied);
+      color: var(--color-text-light);
+    }
+
+    .mesa-btn:hover {
+      filter: brightness(0.9);
+      transform: translateY(-1px);
+    }
+
+    .btn-fijo {
+      background-color: var(--color-accent);
+      color: var(--color-text-dark);
+      font-weight: 600;
+      border: none;
+      box-shadow: 0 1px 3px var(--shadow-color);
+      font-size: 0.85rem;
+      padding: 0.5rem 0.75rem;
+    }
+
+    /* Layout principal */
+    .layout {
+      display: grid;
+      grid-template-columns: 35% 65%;
+      gap: 0.5rem;
+      width: 100%;
+      height: calc(100vh - 80px);
+      padding: 0.5rem;
+    }
+
+    /* Carrito */
+    .cart-section {
+      background: var(--color-card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 4px var(--shadow-color);
+      padding: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .cart-section h5 {
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .cart-section #cart {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 0.5rem;
+    }
+
+    .cart-item {
+      font-size: 0.85rem;
+      padding: 0.25rem 0;
+    }
+
+    .cart-section .total {
+      font-size: 1rem;
+      font-weight: bold;
+      text-align: right;
+      margin-bottom: 0.5rem;
+      padding: 0.25rem 0;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .cart-section .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25rem;
+    }
+
+    .cart-section .actions button {
+      padding: 0.5rem;
+      border-radius: var(--border-radius);
+      font-size: 0.85rem;
+      border: none;
+    }
+
+    .btn-pagar {
+      background-color: var(--color-primary) !important;
+      color: var(--color-text-light) !important;
+    }
+
+    .btn-cancel {
+      background-color: var(--color-accent) !important;
+      color: var(--color-text-light) !important;
+    }
+
+    /* Contenedor derecho */
+    .right-section {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 0.5rem;
+      overflow: hidden;
+    }
+
+    /* Categorías */
+    .categories-section {
+      background: var(--color-card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 4px var(--shadow-color);
+      padding: 0.5rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    #categoriaContainer {
+      display: flex;
+      flex-direction: row;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .categoria-card {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 1rem;
+      background: var(--color-secondary);
+      color: var(--color-text-dark);
+      cursor: pointer;
+      border-radius: var(--border-radius);
+      box-shadow: 0 1px 2px var(--shadow-color);
+      font-size: 0.9rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .categoria-card:hover {
+      filter: brightness(0.9);
+    }
+
+    /* Productos */
+    .products-section {
+      background: var(--color-card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 4px var(--shadow-color);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .products-section .filters {
+      padding: 0.5rem;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    #productoContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.5rem;
+      padding: 0.5rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .producto-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 0.75rem 0.5rem;
+      background: var(--color-card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 4px var(--shadow-color);
+      cursor: pointer;
+      height: 100px;
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .producto-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .producto-card .nombre {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      line-height: 1.2;
+    }
+
+    .producto-card .precio {
+      font-size: 0.8rem;
+      color: var(--color-primary);
+    }
+
+    /* Botones pequeños */
+    .btn-sm {
+      font-size: 0.75rem !important;
+      padding: 0.25rem 0.5rem !important;
+    }
+
+    /* Modal responsive */
+    .modal-dialog {
+      max-width: 90%;
+      margin: 1rem auto;
+    }
+
+    .modal-body {
+      padding: 1rem;
+    }
+
+    #btnReimprimir {
+      background: transparent;
+      color: var(--color-primary);
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0;
+    }
+
+    /* Media queries para pantallas muy pequeñas */
+    @media (max-width: 1366px) {
+      .layout {
+        grid-template-columns: 40% 60%;
+      }
+      
+      #productoContainer {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      }
+      
+      .producto-card {
+        height: 85px;
+      }
+      
+      .producto-card .nombre {
+        font-size: 0.75rem;
+      }
+      
+      .producto-card .precio {
+        font-size: 0.7rem;
+      }
+    }
+
+    /* Pantallas cuadradas y pequeñas */
+    @media (max-width: 1024px) and (max-aspect-ratio: 4/3) {
+      .layout {
+        grid-template-columns: 45% 55%;
+      }
+      
+      .mesa-btn {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.75rem;
+      }
+      
+      .categoria-card {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+      
+      #productoContainer {
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      }
+      
+      .producto-card {
+        height: 80px;
+        padding: 0.5rem 0.25rem;
+      }
+    }
+
+    /* Scrollbar personalizado */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* SweetAlert2 ajustes */
+    .swal2-popup {
+      font-size: 0.9rem !important;
+    }
+
+    .swal2-title {
+      font-size: 1.2rem !important;
+    }
+
+    .swal2-html-container {
+      font-size: 0.85rem !important;
+    }
+
+    .swal2-input, .swal2-textarea, .swal2-select {
+      font-size: 0.85rem !important;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header con mesas -->
+  <div class="container-fluid mb-2">
+    <div class="card card-mesas">
+      <div class="card-body">
+        <div class="row align-items-center">
+          <div class="col-3 d-flex align-items-center" style="gap: 0.5rem;">
+            <button id="btnRegresar" class="btn rounded-circle" style="
+              background-color: var(--color-accent);
+              color: var(--color-text-light);
+              width: 35px;
+              height: 35px;
+              padding: 0;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              border: none;
+              font-size: 0.9rem;
+            " onclick="window.location.href='dashboard.php'" title="Regresar">
+              <i class="fas fa-arrow-left"></i>
+            </button>
+            <button id="btnReimprimir">
+              <i class="fa-regular fa-circle-dot"></i> Buscar
+            </button>
+          </div>
+          <div class="col-6">
+            <div id="mesasContainer"></div>
+          </div>
+          <div class="col-3 d-flex justify-content-end">
+            <button id="btnParaLlevar" class="btn btn-fijo">
+              Para Llevar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layout principal -->
+  <div class="layout">
+    <!-- Carrito -->
+    <div class="cart-section">
+      <h5>Mi Cuenta <small id="mesaActual" class="text-muted"></small></h5>
+      <div id="cart"></div>
+      <div class="total">Total: $<span id="total">0.00</span></div>
+      <div class="actions">
+        <button class="btn btn-pagar" onclick="pagar()">PAGAR</button>
+        <button class="btn btn-cancel" onclick="vaciar()">CANCELAR</button>
+      </div>
+    </div>
+    
+    <!-- Sección derecha -->
+    <div class="right-section">
+      <!-- Categorías -->
+      <div class="categories-section">
+        <div id="categoriaContainer"></div>
+      </div>
+      
+      <!-- Productos -->
+      <div class="products-section">
+        <div class="filters" id="filtersContainer"></div>
+        <div id="productoContainer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Teclado -->
+  <div class="modal fade" id="tecladoModal" tabindex="-1" aria-labelledby="tecladoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="tecladoModalLabel">Buscar Producto</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="text" id="buscador" class="form-control form-control-lg mb-3" placeholder="Buscar producto..."
+            oninput="buscarProductos(this.value)" />
+
+          <div class="row g-2 mb-2" id="tecladoNumerico">
+            <div class="col-4">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('1')">1</button>
+            </div>
+            <div class="col-4">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('2')">2</button>
+            </div>
+            <div class="col-4">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('3')">3</button>
+            </div>
+            <div class="col-4">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('4')">4</button>
+            </div>
+            <div class="col-4">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('5')">5</button>
+            </div>
+            <div class="col-4">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('6')">6</button>
+            </div>
+            <div class="col-4">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('7')">7</button>
+            </div>
+            <div class="col-4">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('8')">8</button>
+            </div>
+            <div class="col-4">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('9')">9</button>
+            </div>
+            <div class="col-6">
+              <button class="btn btn-warning btn-numero w-100" onclick="borrarNumero()">← DEL</button>
+            </div>
+            <div class="col-6">
+              <button class="btn btn-secondary btn-numero w-100" onclick="agregarNumero('0')">0</button>
+            </div>
+          </div>
+
+          <div id="resultadoBusqueda" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Descuento -->
+  <div class="modal fade" id="modalDescuento" tabindex="-1" aria-labelledby="modalDescuentoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Aplicar Descuento</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <label for="inputDescuento" class="form-label">Descuento (%)</label>
+          <input type="number" id="inputDescuento" class="form-control mb-2" min="0" max="100" />
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="checkCortesia" />
+            <label class="form-check-label" for="checkCortesia">Cortesía (100%)</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary w-100" onclick="guardarDescuento()">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let productosPorCategoria = {};
+    let adicionalesPorTipo = {};
+    let carrito = [];
+    let total = 0;
+    let indexDescuento = null;
+    let indexAdicional = null;
+    let cuentaPagada = false;
+    let mesaSeleccionada = null;
+    let cuentaActiva = null;
+    let cuentaParaMover = null;
+
+    function cargarMesas() {
+      fetch("obtener_mesa.php")
+        .then((res) => res.json())
+        .then((data) => {
+          const cont = document.getElementById("mesasContainer");
+          cont.innerHTML = "";
+
+          let m11 = data.find((m) => parseInt(m.mesa, 10) === 11);
+
+          data.forEach((m) => {
+            const num = parseInt(m.mesa, 10);
+            if (num >= 1 && num <= 10) {
+              const btn = document.createElement("button");
+              btn.className =
+                "mesa-btn " + (m.id_cuenta ? "occupied" : "free");
+              btn.textContent = `Mesa ${m.mesa}`;
+              btn.dataset.id = m.id;
+              btn.dataset.nombre = m.mesa;
+              btn.dataset.idcuenta = m.id_cuenta ?? "";
+              btn.addEventListener("click", () => accionMesa(btn));
+              cont.appendChild(btn);
+            }
+          });
+
+          if (m11) {
+            const btnPL = document.getElementById("btnParaLlevar");
+            btnPL.className =
+              "mesa-btn " + (m11.id_cuenta ? "occupied" : "free");
+            btnPL.dataset.id = m11.id;
+            btnPL.dataset.nombre = "PARA LLEVAR";
+            btnPL.dataset.idcuenta = m11.id_cuenta ?? "";
+            btnPL.addEventListener("click", () => accionMesa(btnPL));
+          }
+        })
+        .catch((err) => console.error("Error al cargar mesas:", err));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      cargarMesas();
+      fetch("obtener_productos.php")
+        .then((response) => response.json())
+        .then((data) => {
+          productosPorCategoria = data.productos;
+          adicionalesPorTipo = data.adicionales;
+          mostrarCategorias();
+        });
+    });
+
+    function accionMesa(btn) {
+      const idMesa = btn.getAttribute("data-id");
+      const nombreMesa = btn.getAttribute("data-nombre");
+      const idCuenta = btn.getAttribute("data-idcuenta");
+
+      Swal.fire({
+        title: `Mesa ${nombreMesa}`,
+        icon: "question",
+        html: `
+            <div class="d-flex flex-column gap-2">
+                ${idCuenta
+            ? `
+                    <button class="swal2-confirm swal2-styled" id="btnVerCuenta">🔍 Ver cuenta</button>`
+            : ""
+          }
+                
+                ${!idCuenta
+            ? `<button class="swal2-confirm swal2-styled" id="btnCuentaNueva">🆕 Cuenta nueva</button>`
+            : ""
+          }
+                
+                <button class="swal2-confirm swal2-styled" id="btnCambioMesa">🔁 Cambio de mesa</button>
+            </div>
+          `,
+        showConfirmButton: false,
+        showCancelButton: true,
+        cancelButtonText: "Cancelar",
+        didOpen: () => {
+          const btnVerCuenta = document.getElementById("btnVerCuenta");
+          if (btnVerCuenta) {
+            btnVerCuenta.addEventListener("click", () => {
+              mesaSeleccionada = idMesa;
+              cuentaActiva = idCuenta;
+              cargarProductosCuenta();
+              Swal.close();
+            });
+          }
+
+          const btnCuentaNueva = document.getElementById("btnCuentaNueva");
+          if (btnCuentaNueva) {
+            btnCuentaNueva.addEventListener("click", () => {
+              seleccionarMesa(idMesa, nombreMesa);
+              Swal.close();
+            });
+          }
+
+          const btnCambioMesa = document.getElementById("btnCambioMesa");
+          if (btnCambioMesa) {
+            btnCambioMesa.addEventListener("click", () => {
+              if (!cuentaParaMover && !idCuenta) {
+                Swal.fire(
+                  "Primero selecciona una mesa con cuenta activa para mover.",
+                  "",
+                  "info"
+                );
+                return;
+              }
+
+              if (idCuenta && !cuentaParaMover) {
+                cuentaParaMover = idCuenta;
+                Swal.fire(
+                  "Cuenta lista para mover",
+                  'Ahora elige una mesa libre y selecciona "Cambio de Mesa".',
+                  "success"
+                );
+                return;
+              }
+
+              if (!idCuenta && cuentaParaMover) {
+                Swal.fire({
+                  title: `¿Mover cuenta aquí?`,
+                  text: `¿Deseas mover la cuenta a la mesa ${nombreMesa}?`,
+                  icon: "question",
+                  showCancelButton: true,
+                  confirmButtonText: "Sí, mover",
+                  cancelButtonText: "Cancelar",
+                }).then((res) => {
+                  if (res.isConfirmed) {
+                    fetch("cambiar_mesa.php", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                      },
+                      body: `cuenta_id=${cuentaParaMover}&nueva_mesa=${idMesa}`,
+                    })
+                      .then((r) => r.json())
+                      .then((data) => {
+                        cuentaParaMover = null;
+                        Swal.fire(data.msg);
+                        if (data.success) location.reload();
+                      });
+                  }
+                });
+              }
+            });
+          }
+        },
+      });
+    }
+
+    function seleccionarMesa(idMesa, nombreMesa) {
+      mesaSeleccionada = idMesa;
+
+      fetch("abrir_cuenta.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: "id_mesa=" + idMesa,
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "ok") {
+            cuentaActiva = data.cuenta_id;
+            cargarProductosCuenta();
+            cargarMesas();
+            Swal.fire(`Cuenta abierta en Mesa ${nombreMesa}`, "", "success");
+          } else {
+            Swal.fire(
+              "Error",
+              data.msg || "No se pudo abrir la cuenta.",
+              "error"
+            );
+          }
+        });
+    }
+
+    function cargarProductosCuenta() {
+      fetch("obtener_cuenta.php?id_mesa=" + mesaSeleccionada)
+        .then((res) => res.json())
+        .then((data) => {
+          carrito = data.productos || [];
+          cuentaActiva = data.cuenta_id;
+          cuentaPagada = data.estado === "pagada";
+          renderCart();
+        });
+    }
+
+    document
+      .getElementById("checkCortesia")
+      .addEventListener("change", function () {
+        const input = document.getElementById("inputDescuento");
+        if (this.checked) {
+          input.value = "100";
+          input.disabled = true;
+        } else {
+          input.value = "0";
+          input.disabled = false;
+        }
+      });
+
+    function mostrarCategorias() {
+      const cont = document.getElementById("categoriaContainer");
+      cont.innerHTML = "";
+
+      let categorias = Object.keys(productosPorCategoria);
+      if (categorias.includes("PROMOS")) {
+        categorias = ["PROMOS", ...categorias.filter((c) => c !== "PROMOS")];
+      }
+
+      categorias.forEach((cat) => {
+        const card = document.createElement("div");
+        card.className = "categoria-card";
+        card.textContent = cat;
+        card.onclick = () => mostrarProductos(cat);
+        cont.appendChild(card);
+      });
+    }
+
+    function renderProductCards(list, categoria) {
+      const container = document.getElementById("productoContainer");
+      container.innerHTML = "";
+
+      const ahora = new Date();
+      const hora = ahora.getHours();
+
+      list.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "producto-card";
+
+        let deshabilitada = false;
+
+        if (categoria === "PROMOS") {
+          const nombre = (p.nombre || "").toUpperCase();
+
+          if (nombre.includes("PROMO CAFE")) {
+            if (!(hora >= 8 && hora < 14)) {
+              deshabilitada = true;
+            }
+          } else if (
+            nombre.includes("PROMO PANINI") ||
+            nombre.includes("PROMO PIZZA")
+          ) {
+            if (!(hora >= 14 && hora < 18)) {
+              deshabilitada = true;
+            }
+          }
+        }
+
+        if (deshabilitada) {
+          card.style.opacity = "0.5";
+          card.style.cursor = "not-allowed";
+        } else {
+          card.onclick = () => addProduct(p.nombre, p.precio, p.size, p.tipo);
+        }
+
+        card.innerHTML = `
+      <div class="nombre">
+        ${p.nombre}${p.size ? " (" + p.size + ")" : ""}
+      </div>
+      <div class="precio">$${p.precio}</div>
+    `;
+        container.appendChild(card);
+      });
+    }
+
+    function mostrarProductos(categoria) {
+      const listaOriginal = productosPorCategoria[categoria] || [];
+      renderProductCards(listaOriginal, categoria);
+      generarFiltros(categoria);
+    }
+
+    function generarFiltros(categoria) {
+      const cont = document.getElementById("filtersContainer");
+      const lista = productosPorCategoria[categoria] || [];
+
+      const tipos = [...new Set(lista.map((p) => p.tipo).filter((t) => t))];
+      const sizes = [...new Set(lista.map((p) => p.size).filter((s) => s))];
+
+      if (tipos.length === 0 && sizes.length === 0) {
+        cont.innerHTML = "";
+        return;
+      }
+
+      cont.innerHTML = "";
+
+      if (tipos.length) {
+        const wrapT = document.createElement("div");
+        wrapT.className = "filter-group mb-2";
+        wrapT.innerHTML = "<strong>Tipo:</strong> ";
+        tipos.forEach((t) => {
+          const btn = document.createElement("button");
+          btn.className = "mesa-btn free mx-1";
+          btn.style.backgroundColor = "var(--color-accent)";
+          btn.style.color = "var(--color-text-dark)";
+          btn.style.fontSize = "0.75rem";
+          btn.style.padding = "0.25rem 0.5rem";
+          btn.textContent = t;
+          btn.onclick = () => filtrarDentroDeCategoria(categoria, "tipo", t);
+          wrapT.appendChild(btn);
+        });
+        cont.appendChild(wrapT);
+      }
+
+      if (sizes.length) {
+        const wrapS = document.createElement("div");
+        wrapS.className = "filter-group mb-2";
+        wrapS.innerHTML = "<strong>Tamaño:</strong> ";
+        sizes.forEach((s) => {
+          const btn = document.createElement("button");
+          btn.className = "mesa-btn occupied mx-1";
+          btn.style.backgroundColor = "var(--color-primary)";
+          btn.style.color = "var(--color-text-light)";
+          btn.style.fontSize = "0.75rem";
+          btn.style.padding = "0.25rem 0.5rem";
+          btn.textContent = s;
+          btn.onclick = () => filtrarDentroDeCategoria(categoria, "size", s);
+          wrapS.appendChild(btn);
+        });
+        cont.appendChild(wrapS);
+      }
+    }
+
+    function filtrarDentroDeCategoria(categoria, campo, valor) {
+      const lista = productosPorCategoria[categoria] || [];
+      const filtrados = lista.filter((p) => p[campo] === valor);
+      renderProductCards(filtrados);
+    }
+
+    function addProduct(nombre, precio, size, tipo = "") {
+      if (!mesaSeleccionada || !cuentaActiva) {
+        Swal.fire("Selecciona una mesa antes de agregar productos.");
+        return;
+      }
+
+      let productoEncontrado = null;
+      for (const [cat, lista] of Object.entries(productosPorCategoria)) {
+        productoEncontrado = lista.find(
+          (p) => p.nombre === nombre && p.size === size
+        );
+        if (productoEncontrado) {
+          productoEncontrado = { ...productoEncontrado, categoria: cat };
+          break;
+        }
+      }
+
+      if (!productoEncontrado || !productoEncontrado.id) {
+        console.error("Producto no encontrado o sin ID.");
+        return;
+      }
+
+      const payload = {
+        cuenta_id: cuentaActiva,
+        id_producto: productoEncontrado.id,
+        cantidad: 1,
+        precio: precio,
+        descuento: 0,
+      };
+
+      fetch("agregar_producto.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+        .then((res) => res.json())
+        .then((resp) => {
+          if (resp.status === "ok") {
+            cargarProductosCuenta();
+          } else {
+            Swal.fire(
+              "Error",
+              resp.msg || "No se pudo agregar el producto.",
+              "error"
+            );
+          }
+        });
+    }
+
+    function agregarNumero(valor) {
+      const input = document.getElementById("buscador");
+      input.value += valor;
+      buscarProductos(input.value);
+    }
+
+    function borrarNumero() {
+      const input = document.getElementById("buscador");
+      input.value = input.value.slice(0, -1);
+      buscarProductos(input.value);
+    }
+
+    function buscarProductos(texto) {
+      texto = (texto || "").toLowerCase().trim();
+      const container = document.getElementById("resultadoBusqueda");
+      container.innerHTML = "";
+
+      if (texto === "") return;
+
+      let resultados = 0;
+
+      Object.entries(productosPorCategoria).forEach(
+        ([categoria, productos]) => {
+          productos.forEach((p) => {
+            const nombre = (p.nombre || "").toLowerCase();
+            const size = (p.size || "").toLowerCase();
+            const combinado = `${nombre} ${size}`;
+            if (combinado.includes(texto)) {
+              const sizeLabel = p.size ? ` (${p.size})` : "";
+              const btn = document.createElement("button");
+              btn.className =
+                "btn btn-outline-primary btn-producto mb-2 w-100 text-start";
+              btn.style.fontSize = "0.85rem";
+              btn.textContent = `${p.nombre}${sizeLabel} - ${p.precio}`;
+              btn.onclick = () => {
+                addProduct(p.nombre, p.precio, p.size, p.tipo);
+                document.getElementById("buscador").value = "";
+                container.innerHTML = "";
+              };
+
+              container.appendChild(btn);
+              resultados++;
+            }
+          });
+        }
+      );
+
+      if (resultados === 0) {
+        container.innerHTML = '<p class="text-muted">Sin resultados</p>';
+      }
+    }
+
+    function renderCart() {
+      const cart = document.getElementById("cart");
+      cart.innerHTML = "";
+      total = 0;
+
+      const cuentaHeader = document.querySelector(".cart-section h5");
+      if (mesaSeleccionada) {
+        cuentaHeader.textContent = `Mesa ${mesaSeleccionada}`;
+      } else {
+        cuentaHeader.textContent = "Mi Cuenta";
+      }
+
+      carrito.forEach((p, i) => {
+        const precioFinal = p.cortesia
+          ? 0
+          : p.precio * (1 - p.descuento / 100);
+        const itemTotal = precioFinal * p.cantidad;
+        total += itemTotal;
+
+        const div = document.createElement("div");
+        div.className = "cart-item mb-2";
+
+        const descuentoTexto = p.cortesia
+          ? " (Cortesía)"
+          : p.descuento > 0
+            ? ` (-${p.descuento}%)`
+            : "";
+
+        const botones = `
+      <button
+        class="btn btn-sm rounded-circle"
+        style="
+          background-color: var(--color-primary);
+          color: var(--color-text-light);
+          width: 25px;
+          height: 25px;
+          padding: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.8rem;
+        "
+        onclick="aumentar(${i})"
+      >+</button>
+
+      <span class="mx-1" style="font-size: 0.85rem;">${p.cantidad}</span>
+
+      <button
+        class="btn btn-sm rounded-circle"
+        style="
+          background-color: var(--color-primary);
+          color: var(--color-text-light);
+          width: 25px;
+          height: 25px;
+          padding: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 0.8rem;
+        "
+        onclick="disminuir(${i})"
+      >−</button>
+
+      <button
+        class="btn btn-sm rounded-circle"
+        style="
+          background-color: var(--color-accent);
+          color: var(--color-text-dark);
+          width: 25px;
+          height: 25px;
+          padding: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-left: 4px;
+          font-size: 0.8rem;
+        "
+        onclick="abrirModalDescuento(${i})"
+      >%</button>
+    `;
+
+        div.innerHTML = `
+      <div class="d-flex justify-content-between align-items-center">
+          <div style="flex: 1; font-size: 0.85rem;">
+              ${p.nombre}${p.size ? " (" + p.size + ")" : ""
+          }${descuentoTexto} - ${itemTotal.toFixed(2)}
+          </div>
+          <div class="item-buttons d-flex align-items-center">
+              ${botones}
+          </div>
+      </div>
+    `;
+
+        cart.appendChild(div);
+      });
+
+      document.getElementById("total").textContent = total.toFixed(2);
+    }
+
+    function abrirModalDescuento(i) {
+      indexDescuento = i;
+      const p = carrito[i];
+      document.getElementById("inputDescuento").value = p.descuento || 0;
+      document.getElementById("checkCortesia").checked = p.cortesia || false;
+      document.getElementById("inputDescuento").disabled = p.cortesia;
+      const modal = new bootstrap.Modal(
+        document.getElementById("modalDescuento")
+      );
+      modal.show();
+    }
+
+    function guardarDescuento() {
+      if (indexDescuento === null) return;
+
+      const isCortesia = document.getElementById("checkCortesia").checked;
+      const inputDescuento = document.getElementById("inputDescuento");
+      let descuento = 0;
+
+      if (isCortesia) {
+        descuento = 100;
+        inputDescuento.value = "100";
+      } else {
+        const val = parseFloat(inputDescuento.value);
+        descuento = isNaN(val) || val < 0 ? 0 : Math.min(val, 100);
+      }
+
+      carrito[indexDescuento].cortesia = isCortesia;
+      carrito[indexDescuento].descuento = descuento;
+
+      renderCart();
+      const modal = bootstrap.Modal.getInstance(
+        document.getElementById("modalDescuento")
+      );
+      modal.hide();
+    }
+
+    function aumentar(i) {
+      if (cuentaPagada) {
+        Swal.fire(
+          "Cuenta pagada",
+          "No puedes modificar una cuenta ya cerrada."
+        );
+        return;
+      }
+
+      carrito[i].cantidad++;
+      actualizarProductoBD(i);
+    }
+
+    function disminuir(i) {
+      if (cuentaPagada) {
+        Swal.fire(
+          "Cuenta pagada",
+          "No puedes modificar una cuenta ya cerrada."
+        );
+        return;
+      }
+
+      if (carrito[i].cantidad > 1) {
+        carrito[i].cantidad--;
+        actualizarProductoBD(i);
+      } else {
+        eliminarProductoBD(i);
+      }
+    }
+
+    function actualizarProductoBD(i) {
+      const p = carrito[i];
+      const payload = {
+        cuenta_id: cuentaActiva,
+        id_producto: p.id_producto,
+        cantidad: p.cantidad,
+        precio: p.precio,
+        descuento: p.descuento || 0,
+      };
+
+      fetch("actualizar_producto.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then(() => renderCart());
+    }
+
+    function eliminarProductoBD(i) {
+      const p = carrito[i];
+
+      fetch("eliminar_producto.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          cuenta_id: cuentaActiva,
+          id_producto: p.id_producto,
+        }),
+      }).then(() => {
+        carrito.splice(i, 1);
+        renderCart();
+      });
+    }
+
+    function vaciar() {
+      if (!cuentaActiva || carrito.length === 0) {
+        Swal.fire("No hay productos para cancelar.", "", "info");
+        return;
+      }
+
+      Swal.fire({
+        title: "¿Cancelar cuenta?",
+        text: "Se eliminarán todos los productos",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Sí, cancelar",
+        cancelButtonText: "No",
+        confirmButtonColor: "#d33",
+      }).then((result) => {
+        if (result.isConfirmed) {
+          fetch("cancelar_cuenta.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: "cuenta_id=" + cuentaActiva,
+          })
+            .then((res) => res.json())
+            .then((data) => {
+              if (data.status === "ok") {
+                carrito = [];
+                renderCart();
+                cargarMesas();
+                mesaSeleccionada = null;
+                cuentaActiva = null;
+                Swal.fire("Cuenta cancelada", "", "success");
+              }
+            });
+        }
+      });
+    }
+
+    async function pagar() {
+      if (!carrito.length) {
+        Swal.fire({
+          title: "Carrito vacío",
+          text: "Agrega productos antes de pagar.",
+          icon: "warning",
+          confirmButtonText: "Cerrar",
+        });
+        return;
+      }
+      const dolarHoy = await fetch("obtener_dolar.php")
+        .then((r) => r.json())
+        .then((d) => d.dolar);
+      const generarProductosHTML = (enDolares = false) => {
+        return carrito
+          .map((p, i) => {
+            const precioFinal = p.cortesia
+              ? 0
+              : p.precio * (1 - p.descuento / 100);
+            const totalItem = precioFinal * p.cantidad;
+            const precioMostrar = enDolares
+              ? totalItem / dolarHoy
+              : totalItem;
+            const simbolo = enDolares ? "USD" : "MXN";
+            return `
+          <div class="form-check text-start">
+            <input class="form-check-input" type="checkbox" value="${i}" id="item_${i}" checked>
+            <label class="form-check-label" for="item_${i}" style="font-size: 0.85rem;">
+              ${p.nombre}${p.size ? " (" + p.size + ")" : ""} x${p.cantidad
+              } - ${precioMostrar.toFixed(2)} ${simbolo}
+            </label>
+          </div>`;
+          })
+          .join("");
+      };
+      Swal.fire({
+        title: "Confirmar Pago",
+        html: `
+    <div class="d-flex flex-column gap-2">
+      <div id="productosResumen" style="max-height: 150px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 0.5rem; background: #f9f9f9;">
+        <strong style="font-size: 0.9rem;">Selecciona productos:</strong>
+        ${generarProductosHTML(false)}
+      </div>
+      <div id="totalResumen" style="text-align: right; font-weight: 600; font-size: 1rem; color: #2f4f4f; margin-top: 0.5rem;"></div>
+      <div class="row g-2 align-items-center">
+        <div class="col-6">
+          <label for="metodoPago" class="form-label" style="font-weight: 500; color: #2f4f4f; font-size: 0.85rem;">Forma de Pago</label>
+          <select id="metodoPago" class="form-select form-select-sm" style="border-radius: 4px; background: #fff; color: #2b2b2b;">
+            <option value="EFECTIVO">EFECTIVO</option>
+            <option value="TARJETA">TARJETA</option>
+            <option value="DOLARES">DÓLARES</option>
+          </select>
+        </div>
+        <div class="col-6">
+          <label for="pagoCon" class="form-label" style="font-weight: 500; color: #2f4f4f; font-size: 0.85rem;">Pagó con</label>
+          <input type="number" id="pagoCon" class="form-control form-control-sm" placeholder="Monto" step="0.01" style="border-radius: 4px; background: #fff; color: #2b2b2b;" />
+        </div>
+      </div>
+      <div class="mt-2">
+        <label for="observaciones" class="form-label" style="font-weight: 500; color: #2f4f4f; font-size: 0.85rem;">Observaciones</label>
+        <textarea id="observaciones" class="form-control form-control-sm" rows="2" placeholder="Opcional..." style="border-radius: 4px; background: #fff; color: #2b2b2b;"></textarea>
+      </div>
+      <div id="cambioResultado" style="text-align: right; font-weight: 600; color: #2f4f4f; margin-top: 0.5rem; font-size: 0.9rem;"></div>
+    </div>
+  `,
+        showCancelButton: true,
+        confirmButtonText: "Pagar",
+        cancelButtonText: "Cancelar",
+        focusConfirm: false,
+        preConfirm: () => {
+          const forma_pago = document.getElementById("metodoPago").value;
+          const pago_con = parseFloat(
+            document.getElementById("pagoCon").value
+          );
+          const observaciones = document
+            .getElementById("observaciones")
+            .value.trim();
+          const seleccionados = Array.from(
+            document.querySelectorAll(".swal2-container input[type=checkbox]")
+          )
+            .filter((cb) => cb.checked)
+            .map((cb) => parseInt(cb.value));
+          if (!seleccionados.length) {
+            Swal.showValidationMessage("Selecciona al menos un producto.");
+            return false;
+          }
+          let totalMXN = 0;
+          seleccionados.forEach((i) => {
+            const p = carrito[i];
+            const precioFinalMXN = p.cortesia
+              ? 0
+              : p.precio * (1 - p.descuento / 100);
+            totalMXN += precioFinalMXN * p.cantidad;
+          });
+          if (forma_pago !== "TARJETA") {
+            if (isNaN(pago_con) || pago_con <= 0) {
+              Swal.showValidationMessage(
+                'Ingresa un monto válido en "Pagó con".'
+              );
+              return false;
+            }
+          }
+          let cambio = 0;
+          if (forma_pago === "DOLARES") {
+            cambio = pago_con * dolarHoy - totalMXN;
+          } else if (forma_pago === "EFECTIVO") {
+            cambio = pago_con - totalMXN;
+          }
+          const productosSeleccionados = seleccionados.map((i) => {
+            const original = carrito[i];
+            const precioFinalMXN = original.cortesia
+              ? 0
+              : original.precio * (1 - original.descuento / 100);
+            let precioParaEnviar, totalParaEnviar;
+            if (forma_pago === "DOLARES") {
+              precioParaEnviar = (precioFinalMXN / dolarHoy).toFixed(2);
+              totalParaEnviar = (
+                precioParaEnviar * original.cantidad
+              ).toFixed(2);
+            } else {
+              precioParaEnviar = precioFinalMXN.toFixed(2);
+              totalParaEnviar = (precioFinalMXN * original.cantidad).toFixed(
+                2
+              );
+            }
+            return {
+              ...original,
+              id_linea: original.id_linea,
+              precio: precioParaEnviar,
+              total: totalParaEnviar,
+            };
+          });
+          return {
+            indices: seleccionados,
+            productos: productosSeleccionados,
+            forma_pago,
+            observaciones,
+            pago_con:
+              forma_pago === "TARJETA"
+                ? productosSeleccionados
+                  .reduce((sum, p) => sum + parseFloat(p.total), 0)
+                  .toFixed(2)
+                : pago_con.toFixed(2),
+            cambio: forma_pago === "TARJETA" ? "0.00" : cambio.toFixed(2),
+          };
+        },
+        didOpen: () => {
+          const pagoInput = document.getElementById("pagoCon");
+          const metodo = document.getElementById("metodoPago");
+          const cambioTxt = document.getElementById("cambioResultado");
+          const productosResumen =
+            document.getElementById("productosResumen");
+          const totalResumen = document.getElementById("totalResumen");
+          const totalMXN = () => {
+            return Array.from(
+              document.querySelectorAll(
+                ".swal2-container input[type=checkbox]"
+              )
+            )
+              .filter((cb) => cb.checked)
+              .reduce((sum, cb) => {
+                const idx = parseInt(cb.value);
+                const p = carrito[idx];
+                const precio = p.cortesia
+                  ? 0
+                  : p.precio * (1 - p.descuento / 100);
+                return sum + precio * p.cantidad;
+              }, 0);
+          };
+          const recalcularTotales = () => {
+            const tipo = metodo.value;
+            const tmxn = totalMXN();
+            if (tipo === "DOLARES") {
+              const tUSD = tmxn / dolarHoy;
+              totalResumen.textContent = `Total: ${tUSD.toFixed(2)} USD`;
+            } else {
+              totalResumen.textContent = `Total: ${tmxn.toFixed(2)} MXN`;
+            }
+          };
+          const recalcularCambio = () => {
+            const tipo = metodo.value;
+            const tmxn = totalMXN();
+            const pagoNum = parseFloat(pagoInput.value) || 0;
+            if (tipo === "TARJETA" || pagoNum <= 0) {
+              cambioTxt.textContent = "";
+              return;
+            }
+            let cambioCalc = 0;
+            if (tipo === "DOLARES") {
+              cambioCalc = pagoNum * dolarHoy - tmxn;
+            } else {
+              cambioCalc = pagoNum - tmxn;
+            }
+            cambioTxt.textContent = `Cambio: ${cambioCalc.toFixed(2)} MXN`;
+          };
+          const actualizarUI = () => {
+            const tipo = metodo.value;
+            productosResumen.innerHTML = `
+    <strong style="font-size: 0.9rem;">Selecciona productos:</strong>
+    ${generarProductosHTML(tipo === "DOLARES")}
+  `;
+            const totalSeleccionado = totalMXN();
+            if (tipo === "TARJETA") {
+              pagoInput.readOnly = true;
+              pagoInput.value = totalSeleccionado.toFixed(2);
+              cambioTxt.style.display = "none";
+            } else {
+              pagoInput.readOnly = false;
+              pagoInput.value = "";
+              cambioTxt.style.display = "";
+            }
+            recalcularTotales();
+            recalcularCambio();
+            document
+              .querySelectorAll(".swal2-container input[type=checkbox]")
+              .forEach((cb) =>
+                cb.addEventListener("change", () => {
+                  recalcularTotales();
+                  recalcularCambio();
+                  if (tipo === "TARJETA") {
+                    pagoInput.value = totalMXN().toFixed(2);
+                  }
+                })
+              );
+          };
+          metodo.addEventListener("change", () => {
+            actualizarUI();
+          });
+          pagoInput.addEventListener("input", recalcularCambio);
+          actualizarUI();
+        },
+      }).then((result) => {
+        if (result.isConfirmed && result.value) {
+          const { indices, forma_pago, observaciones, pago_con, cambio } =
+            result.value;
+          const productosSeleccionados = indices.map((i) => {
+            const prod = { ...carrito[i] };
+            const precioFinal = prod.cortesia
+              ? 0
+              : prod.precio * (1 - prod.descuento / 100);
+            if (forma_pago === "DOLARES") {
+              prod.precio = (precioFinal / dolarHoy).toFixed(2);
+            } else {
+              prod.precio = precioFinal.toFixed(2);
+            }
+            prod.total = (prod.precio * prod.cantidad).toFixed(2);
+            return prod;
+          });
+          const payload = {
+            cuenta_id: cuentaActiva,
+            forma_pago,
+            observaciones,
+            pago_con,
+            cambio,
+            productos: productosSeleccionados.map((p) => ({
+              nombre: p.nombre,
+              size: p.size,
+              tipo: p.tipo,
+              categoria: p.categoria,
+              precio: p.precio,
+              cantidad: p.cantidad,
+              descuento: p.descuento,
+              cortesia: p.cortesia,
+              total: p.total,
+              id_linea: p.id_linea,
+            })),
+          };
+          fetch("guardar_ticket.php", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          })
+            .then((r) => r.json())
+            .then((res) => {
+              if (res.status === "ok") {
+                Swal.fire({
+                  title: "¡Pago registrado!",
+                  text: "Venta guardada correctamente",
+                  icon: "success",
+                  confirmButtonText: "Cerrar",
+                }).then(() => {
+                  if (res.no_venta) {
+                    window.open(
+                      `ticket_html.php?no_venta=${res.no_venta}`,
+                      "_blank"
+                    );
+                  }
+                  const lineasPagadas = result.value.productos.map(
+                    (p) => p.id_linea
+                  );
+                  carrito = carrito.filter(
+                    (p) => !lineasPagadas.includes(p.id_linea)
+                  );
+                  renderCart();
+                  cargarMesas();
+                  mesaSeleccionada = null;
+                  cuentaActiva = null;
+                  cuentaParaMover = null;
+                  document.getElementById("cart").innerHTML = "";
+                  document.getElementById("total").textContent = "0.00";
+                });
+              } else {
+                Swal.fire({
+                  title: "Error",
+                  text: res.msg || "No se pudo registrar la venta",
+                  icon: "error",
+                  confirmButtonText: "Cerrar",
+                });
+              }
+            })
+            .catch(() => {
+              Swal.fire({
+                title: "Error",
+                text: "Fallo en la conexión al guardar ticket.",
+                icon: "error",
+                confirmButtonText: "Cerrar",
+              });
+            });
+        }
+      });
+    }
+
+    document.getElementById("btnReimprimir").addEventListener("click", () => {
+      Swal.fire({
+        title: "Buscar ticket por número",
+        html: `
+              <input id="ticketInput" class="swal2-input" placeholder="Número de ticket" readonly style="font-size: 0.9rem;">
+              <div id="numPad" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;">
+                  ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0]
+            .map(
+              (n) =>
+                `<button class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.5rem;" onclick="addDigit(${n})">${n}</button>`
+            )
+            .join("")}
+                  <button class="btn btn-danger" style="font-size: 0.85rem; padding: 0.5rem;" onclick="clearInput()">Borrar</button>
+              </div>
+          `,
+        showCancelButton: true,
+        confirmButtonText: "Ver ticket",
+        preConfirm: () => {
+          const ticketNum = document
+            .getElementById("ticketInput")
+            .value.trim();
+          if (!ticketNum) {
+            Swal.showValidationMessage("Ingresa un número de ticket");
+            return false;
+          }
+
+          return fetch(
+            `verificar_ticket.php?no_venta=${encodeURIComponent(ticketNum)}`
+          )
+            .then((res) => res.json())
+            .then((data) => {
+              if (!data.existe) {
+                Swal.showValidationMessage("❌ El ticket no existe");
+                return false;
+              }
+              return ticketNum;
+            })
+            .catch(() => {
+              Swal.showValidationMessage("Error al verificar el ticket");
+              return false;
+            });
+        },
+      }).then((result) => {
+        if (result.isConfirmed && result.value) {
+          window.open(`ticket_html.php?no_venta=${result.value}`, "_blank");
+        }
+      });
+    });
+
+    function addDigit(n) {
+      const input = document.getElementById("ticketInput");
+      input.value += n;
+    }
+    function clearInput() {
+      const input = document.getElementById("ticketInput");
+      input.value = input.value.slice(0, -1);
+    }
+  </script>
+</body>
+
+</html>

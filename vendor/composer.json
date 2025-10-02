@@ -1,0 +1,6 @@
+{
+    "require": {
+        "phpoffice/phpspreadsheet": "^3.9",
+        "setasign/fpdf": "^1.8"
+    }
+}
